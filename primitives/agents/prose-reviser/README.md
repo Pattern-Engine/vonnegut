@@ -205,7 +205,7 @@ and it is the one thing the author is best placed to judge.
 Or install the whole bundle:
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-review@vonnegut
 ```
 

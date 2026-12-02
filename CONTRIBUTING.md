@@ -249,7 +249,7 @@ what they want, so decide this before writing the manifests.
 **The mechanism.** In Claude Code, install granularity is the *plugin*, not the agent:
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut   # registers the catalog, installs nothing
+/plugin marketplace add Pattern-Engine/vonnegut   # registers the catalog, installs nothing
 /plugin install prose-review@vonnegut            # installs the whole bundle
 ```
 

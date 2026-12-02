@@ -65,7 +65,7 @@ mechanical check — see the run's README.
 ## Install
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-research@vonnegut
 ```
 

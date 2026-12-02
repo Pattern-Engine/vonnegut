@@ -116,7 +116,7 @@ labelled local candidates describe their status at the time of recording.
 
 - Copied the writing-only toolkit from agent-primitives commit `052a54a`:
   prose-author 0.6.0, prose-review 0.3.0 and prose-tell-scan 0.1.1.
-- Changed repository and marketplace identity to `ConnorBritain/vonnegut` / `vonnegut`.
+- Changed repository and marketplace identity to `Pattern-Engine/vonnegut` / `vonnegut`.
 - Preserved primitive names, prompt bodies, bundle versions, historical evidence
   and shared writing-memory paths. Excluded unrelated engineering agents and Actions.
 - Added standalone packaging checks, local verification entrypoint and migration guidance.

@@ -114,7 +114,7 @@ already been told their own voice is wrong.
 ## Install
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-review@vonnegut
 ```
 

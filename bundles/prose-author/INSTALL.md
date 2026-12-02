@@ -99,7 +99,7 @@ Replace the example path with your real checkout. For the published repository
 instead, use the GitHub source below. It does not include unpublished changes:
 
 ```text
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-author@vonnegut
 /plugin install prose-tell-scan@vonnegut
 /plugin install prose-review@vonnegut
