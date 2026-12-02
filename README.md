@@ -42,7 +42,7 @@ Model calls use the configured CLI sessions; no separate API key is required.
 ### Codex
 
 ```bash
-git clone https://github.com/ConnorBritain/vonnegut.git
+git clone https://github.com/Pattern-Engine/vonnegut.git
 cd vonnegut
 node install-prose-codex.mjs
 node install-prose-codex.mjs --check
@@ -55,7 +55,7 @@ the checkout at that path. Start a new session, then ask for `$prose-draft`,
 ### Claude Code
 
 ```text
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-author@vonnegut
 /plugin install prose-review@vonnegut
 /plugin install prose-tell-scan@vonnegut

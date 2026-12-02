@@ -102,10 +102,10 @@ function runCodex(args) {
 function installPlugins({ local = true, replaceMarketplace = false } = {}, run = runCodex) {
   const sources = JSON.parse(run(["plugin", "marketplace", "list", "--json"]));
   const prior = sources.marketplaces?.find((m) => m.name === MARKETPLACE);
-  const desired = local ? REPO : "ConnorBritain/vonnegut";
+  const desired = local ? REPO : "Pattern-Engine/vonnegut";
   const matches = prior && (local
     ? prior.marketplaceSource?.sourceType === "local" && realpathSync(prior.root) === realpathSync(REPO)
-    : prior.marketplaceSource?.sourceType === "git" && prior.marketplaceSource.source === "https://github.com/ConnorBritain/vonnegut.git");
+    : prior.marketplaceSource?.sourceType === "git" && prior.marketplaceSource.source === "https://github.com/Pattern-Engine/vonnegut.git");
   if (prior && !matches) {
     if (!replaceMarketplace) throw new Error(`${MARKETPLACE} uses a different source. Use --replace-marketplace to explicitly switch to ${desired}.`);
     const listing = JSON.parse(run(["plugin", "list", "--json"]));

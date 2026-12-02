@@ -20,7 +20,7 @@
 # under a plugin. A command that shells out to a plugin path directly would need
 # the plugin install:
 #
-#   /plugin marketplace add ConnorBritain/vonnegut
+#   /plugin marketplace add Pattern-Engine/vonnegut
 #   /plugin install <bundle>@vonnegut
 #
 # Skills carry their own tooling by relative path, so they work either way.

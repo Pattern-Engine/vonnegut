@@ -78,7 +78,7 @@ static import across bundles is not allowed here.
 ## Install
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-outline@vonnegut
 ```
 

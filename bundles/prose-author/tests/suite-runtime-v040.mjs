@@ -64,7 +64,7 @@ export async function run(t, { tmp, HERE }) {
     assert.equal(installerArgs([]).local, true); assert.equal(installerArgs(["--remote"]).local, false);
     assert.throws(() => installerArgs(["--remote", "--local"]), /not both/);
     const calls = [], root = join(HERE, "../../.."), remote = { name: "vonnegut", root,
-      marketplaceSource: { sourceType: "git", source: "https://github.com/ConnorBritain/vonnegut.git" } };
+      marketplaceSource: { sourceType: "git", source: "https://github.com/Pattern-Engine/vonnegut.git" } };
     let extra = false;
     const run = (args) => {
       calls.push(args);

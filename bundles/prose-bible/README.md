@@ -69,7 +69,7 @@ gave the critic the project directory on 2 of 3 — see the run's README.
 ## Install
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-bible@vonnegut
 ```
 

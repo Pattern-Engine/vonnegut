@@ -6,8 +6,8 @@
     "name": "Connor England",
     "url": "https://github.com/ConnorBritain"
   },
-  "homepage": "https://github.com/ConnorBritain/vonnegut",
-  "repository": "https://github.com/ConnorBritain/vonnegut",
+  "homepage": "https://github.com/Pattern-Engine/vonnegut",
+  "repository": "https://github.com/Pattern-Engine/vonnegut",
   "license": "MIT",
   "keywords": [
     "writing",
@@ -26,7 +26,7 @@
     "capabilities": [
       "Interactive"
     ],
-    "websiteURL": "https://github.com/ConnorBritain/vonnegut",
+    "websiteURL": "https://github.com/Pattern-Engine/vonnegut",
     "defaultPrompt": [
       "Build the bible for this novel from the chapters so far",
       "Did I contradict myself anywhere across these essays?",

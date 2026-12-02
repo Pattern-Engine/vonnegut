@@ -32,7 +32,7 @@ for (const [name, version] of Object.entries(expected)) {
     const manifest = json(`bundles/${name}/${format}/plugin.json`);
     assert.equal(manifest.name, name);
     assert.equal(manifest.version, version);
-    assert.equal(manifest.repository, "https://github.com/ConnorBritain/vonnegut");
+    assert.equal(manifest.repository, "https://github.com/Pattern-Engine/vonnegut");
     if (Array.isArray(manifest.agents)) for (const p of manifest.agents) assert.ok(existsSync(join(root, "bundles", name, p)), p);
   }
   const dir = join(root, "bundles", name, "agents");

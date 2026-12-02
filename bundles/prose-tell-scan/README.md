@@ -89,7 +89,7 @@ an experimental held critic addresses them. See
 ### Claude Code — plugin
 
 ```
-/plugin marketplace add ConnorBritain/vonnegut
+/plugin marketplace add Pattern-Engine/vonnegut
 /plugin install prose-tell-scan@vonnegut
 ```
 
