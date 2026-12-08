@@ -1492,11 +1492,44 @@ try {
     // Why: the colon count and `setup-colon` share one line guard; if the two
     // copies drift, the report counts colons the flag ignores, or the reverse.
     {
-      const { PROSE_LINE_GUARD } = await import("../skills/tell-scan/tools/lib/scan.mjs");
+      const { PROSE_LINE_GUARD, PROSE_COLON } = await import("../skills/tell-scan/tools/lib/scan.mjs");
       const cat = JSON.parse(readFileSync(join(SKILL, "profiles", "_base", "catalog.json"), "utf8"));
-      const pattern = cat.entries.find((e) => e.id === "setup-colon").pattern;
+      const entry = cat.entries.find((e) => e.id === "setup-colon");
       check("setup-colon carries the colon count's line guard in both of its branches",
-        pattern.split(PROSE_LINE_GUARD).length - 1 === 2);
+        entry.pattern.split(PROSE_LINE_GUARD).length - 1 === 2);
+
+      // Why: a copied guard string can match while the rest of the copied
+      // pattern drifts; if a setup colon is ever one the counter skips, the
+      // flag fires on colons the reported rate says are not there.
+      const text = [
+        "Here's the thing: nobody reads the long version. The new skill: it counts colons.",
+        "", "The answer surprised me:", "", "Nobody read the long version at all.", "",
+        "- **Label:** a list item explains itself.", "## Step 1: install", "> Quote: stays quoted.",
+        "| Key: value | other |", "Dear Sam:", "",
+        "We met at 9:30 and kept a 3:1 ratio. One real colon: this one.", "",
+        "He said: \"go\". Tuesday: 9 a.m. Faculty Of Open Learning: a name.", "",
+      ].join("\n");
+      const counted = new Set([...text.matchAll(new RegExp(PROSE_COLON.source, PROSE_COLON.flags))].map((m) => m.index));
+      const setup = [...text.matchAll(new RegExp(entry.pattern, entry.flags))]
+        .map((m) => m.index + m[0].lastIndexOf(":"));
+      const stray = setup.filter((i) => !counted.has(i));
+      check("every setup colon is also a counted colon", setup.length >= 4 && stray.length === 0,
+        `setup=${setup.length} counted=${counted.size} stray=${stray.map((i) => JSON.stringify(text.slice(i - 20, i + 1)))}`);
+    }
+
+    // Why: the owner has not yet chosen how the colon RATE should flag; this
+    // pins "counted, not flagged" on purpose, so a change to it is a visible
+    // decision (CALIBRATION.md, "Colon rate (open, 2026-12-08)"), not drift.
+    {
+      const doc = join(tmp, "colon-rate-only.md");
+      writeFileSync(doc, Array.from({ length: 12 }, (_, i) =>
+        `Paragraph ${i + 1} is plain, and it ends on a list of three nouns, in order: bread, salt, and water.`,
+      ).join("\n\n"));
+      const r = scan([doc, "--profile", "essay"]).results[0];
+      const colonFlags = r.findings.filter((f) => f.flagged && f.id !== "setup-colon" && /\bcolons?\b/i.test(`${f.id} ${f.label}`));
+      check("a high colon rate is reported but raises no flag of its own",
+        r.formatting.colons.per_1k > 20 && colonFlags.length === 0,
+        `per_1k=${r.formatting.colons.per_1k} flags=${colonFlags.map((f) => f.id)}`);
     }
 
     // Why: in docs a label colon and a lead-in to an example are the register's

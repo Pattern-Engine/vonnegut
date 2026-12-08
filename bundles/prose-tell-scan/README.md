@@ -301,8 +301,8 @@ prints prose colons per 1000 words beside the em dash. Times, ratios, URLs,
 code, and list, heading, and table lines are not counted. The rate does not
 flag yet: as a density-gated entry at the shared fallback it turned an existing
 selftest red, and whether and how it should flag is an open question for the
-owner. The measurements behind that, and their limits, are in one place: the
-comment above `PROSE_COLON` in `tools/lib/scan.mjs`. The shape he
+owner. The measurements behind that, and their limits, are in one place:
+"Colon rate (open, 2026-12-08)" in `CALIBRATION.md`. The shape he
 named, a setup colon such as "The new skill: ...", is the catalog entry
 `setup-colon`, which is density-gated, `contested`, and off in `technical`.
 

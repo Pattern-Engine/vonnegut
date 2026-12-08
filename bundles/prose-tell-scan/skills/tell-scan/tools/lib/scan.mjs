@@ -145,36 +145,18 @@ export function scanCatalog(text, catalog, allow, { maxExamples = 4, display } =
  * blockquote line (structure, not prose), and a letter salutation. Code, URLs,
  * and frontmatter are already masked before this runs.
  *
- * COUNTED ON EVERY RUN, NOT FLAGGED. Added 2026-12-08 on the owner's direction:
- * he reads heavy colon use as a tell in model drafts written for him and asked
- * for a counter that flags. Whether and how this rate should flag is an OPEN
- * QUESTION FOR THE OWNER, not a settled rejection. As a density-gated catalog
- * entry at the shared severity-1 fallback (1.0 per 1000, three hits) it turned
- * an existing selftest red (pattern fixture p-watch-dogs-no-detail, a human
- * text at 2.4 per 1000, stopped scanning quiet), and the rule was to stop and
- * report rather than edit that test.
+ * Counted on every run, not flagged. Added 2026-12-08 on the owner's direction.
+ * Whether and where the rate should flag is open; the measurements and the
+ * question are in CALIBRATION.md, "Colon rate (open, 2026-12-08)".
  *
- * THE ONE PLACE THESE MEASUREMENTS LIVE. Measured once, with this regex and the
- * `setup-colon` pattern, on this repo's own test sets under tests/corpus. They
- * describe those files, not any population of writers or models, and they are
- * not calibrated bands. Raw pooled rate per 1000 words, prose colons / setup
- * colons: corpus/ai (33 Wikipedia-judged AI documents) 6.25 / 2.06;
- * corpus/human (12 pre-2022 encyclopedic documents) 2.33 / 0.53;
- * human-professional 3.40 / 1.48; human-essays/gutenberg 2.20 / 0.73;
- * human-essays/pluralistic (one writer) 18.04 / 6.15. At the 1.0 fallback the
- * prose-colon rate would have flagged 10 of the 12 corpus/human files. One
- * human writer runs at about three times the corpus/ai rate, so a high rate is
- * a habit to look at, never a verdict about who wrote a text.
- *
- * KEEP IN STEP: the line guard below (list, heading, table, blockquote,
- * salutation) is copied into the `setup-colon` pattern in _base/catalog.json,
- * because catalog patterns are data-only strings. A selftest asserts the copy
- * is identical, so the count and the flag cannot silently disagree.
+ * KEEP IN STEP: the line guard below is copied into the `setup-colon` pattern
+ * in _base/catalog.json, because catalog patterns are data-only strings. The
+ * selftest checks that every setup colon is also a counted colon.
  */
 export const PROSE_LINE_GUARD =
   String.raw`(?<=^(?![ \t]*(?:[-*+]|\d+[.)]|#{1,6}|\||>)[ \t])(?![ \t]*(?:Dear|Hi|Hello|Hey)\b)[^\n]*)`;
 
-const PROSE_COLON = new RegExp(
+export const PROSE_COLON = new RegExp(
   String.raw`(?=:)(?<=[\p{L}\p{N})\]"'”’*_])(?<!(?:^|[ \t]):[\w+-]+)` +
     PROSE_LINE_GUARD +
     String.raw`:(?=(?:\*\*?|__?)?(?:[ \t]|$))`,
