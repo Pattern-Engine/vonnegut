@@ -1411,6 +1411,141 @@ try {
     check("no citation points at a nonexistent incident", dangling.length === 0, dangling.join("; "));
   }
 
+  group("Colons — the owner's setup-colon entry and the colon count (2026-12-08)");
+  {
+    const contexts = (r, id) => (r.findings.find((f) => f.id === id)?.contexts || []).map((c) => c.text);
+
+    // Why: the owner asked for this so a draft that leans on setup colons is
+    // flagged; if it regresses, those drafts reach him with a clean scan.
+    {
+      const doc = join(tmp, "colon-sample.md");
+      writeFileSync(doc,
+        "Here's the thing: nobody reads the long version. The new skill: it counts colons. " +
+        "We start at 9:30 and keep a 3:1 ratio of edits to drafts.\n");
+      const r = scan([doc, "--profile", "essay"]).results[0];
+      const setup = r.findings.find((f) => f.id === "setup-colon");
+      check("two setup colons in a short draft are flagged", setup?.flagged === true && setup.count === 2,
+        JSON.stringify(setup && { count: setup.count, flagged: setup.flagged }));
+      check("and the time and the ratio are not among the hits",
+        !contexts(r, "setup-colon").some((t) => /«[^»]*(?:9:30|3:1)/.test(t)), contexts(r, "setup-colon").join(" | "));
+      check("the colon count holds the two setup colons and not the time or the ratio",
+        r.formatting.colons.count === 2, `counted ${r.formatting.colons.count}`);
+    }
+
+    // Why: the hook line that ends in a colon is the other shape the owner
+    // named; if it stops matching, every "Here's what happened:" reveal passes.
+    // Its negatives guard the commonest honest lead-in: one into a list or code.
+    {
+      const doc = join(tmp, "colon-hook.md");
+      writeFileSync(doc, [
+        "The answer surprised me:", "", "Nobody read the long version at all.", "",
+        "You need three things:", "", "- a draft", "- a reader", "",
+        "Run the scanner like this:", "", "```", "node tell-scan.mjs draft.md", "```", "",
+        "That is the whole setup.",
+      ].join("\n"));
+      const hits = contexts(scan([doc, "--profile", "essay"]).results[0], "setup-colon");
+      check("a line ending in a colon that hands over to a prose reveal is a setup colon",
+        hits.some((t) => t.includes("surprised me:»")), hits.join(" | "));
+      check("a lead-in to a list or a code block is not", hits.length === 1, hits.join(" | "));
+    }
+
+    // Why: a colon that is not prose punctuation must never count; if these
+    // leak in, every schedule, ratio, link, code sample, and list of labels
+    // reads as a colon habit and the owner learns to ignore the number.
+    {
+      const doc = join(tmp, "colon-structure.md");
+      writeFileSync(doc, [
+        "---", "title: Notes: a test", "---", "",
+        "## Step 1: install", "",
+        "- **Label:** a list item explains itself.", "1. Step: do it now.", "",
+        "| Key: value | other |", "| --- | --- |", "",
+        "> Quote: a quoted line stays quoted.", "",
+        "Dear Sam:", "",
+        "We met at 9:30 and 10:15:30, kept a 3:1 ratio, read John 3:16, said :wave: to all, " +
+        "and opened https://example.com:8080/a: then `key: value` and moved on.", "",
+        "```yaml", "name: value", "```", "",
+        "One real colon: this one.", "",
+      ].join("\n"));
+      const r = scan([doc, "--profile", "essay"]).results[0];
+      check("only the prose colon is counted", r.formatting.colons.count === 1,
+        `counted ${r.formatting.colons.count}`);
+      check("and the only setup-colon hit is that prose colon",
+        contexts(r, "setup-colon").length === 1 && contexts(r, "setup-colon")[0].includes("«One real colon:»"),
+        contexts(r, "setup-colon").join(" | "));
+    }
+
+    // Why: the owner asked to see how hard a draft leans on colons; if the
+    // count drops out of the report, a colon-heavy draft reaches him unmarked.
+    {
+      const doc = join(tmp, "colon-heavy.md");
+      writeFileSync(doc, Array.from({ length: 12 }, (_, i) =>
+        `Paragraph ${i + 1} is plain, and it ends on a list of three nouns, in order: bread, salt, and water.`,
+      ).join("\n\n"));
+      const r = scan([doc, "--profile", "essay"]).results[0];
+      check("a colon-heavy draft reports its colon rate",
+        r.formatting.colons.count === 12 && r.formatting.colons.per_1k > 0, JSON.stringify(r.formatting.colons));
+      const text = execFileSync("node", [SCAN, doc, "--profile", "essay"], { encoding: "utf8" });
+      check("the text report prints the colon count beside the em dash",
+        /em dash \d+ .*colons 12 \(\/1k /.test(text));
+    }
+
+    // Why: the colon count and `setup-colon` share one line guard; if the two
+    // copies drift, the report counts colons the flag ignores, or the reverse.
+    {
+      const { PROSE_LINE_GUARD, PROSE_COLON } = await import("../skills/tell-scan/tools/lib/scan.mjs");
+      const cat = JSON.parse(readFileSync(join(SKILL, "profiles", "_base", "catalog.json"), "utf8"));
+      const entry = cat.entries.find((e) => e.id === "setup-colon");
+      check("setup-colon carries the colon count's line guard in both of its branches",
+        entry.pattern.split(PROSE_LINE_GUARD).length - 1 === 2);
+
+      // Why: a copied guard string can match while the rest of the copied
+      // pattern drifts; if a setup colon is ever one the counter skips, the
+      // flag fires on colons the reported rate says are not there.
+      const text = [
+        "Here's the thing: nobody reads the long version. The new skill: it counts colons.",
+        "", "The answer surprised me:", "", "Nobody read the long version at all.", "",
+        "- **Label:** a list item explains itself.", "## Step 1: install", "> Quote: stays quoted.",
+        "| Key: value | other |", "Dear Sam:", "",
+        "We met at 9:30 and kept a 3:1 ratio. One real colon: this one.", "",
+        "He said: \"go\". Tuesday: 9 a.m. Faculty Of Open Learning: a name.", "",
+      ].join("\n");
+      const counted = new Set([...text.matchAll(new RegExp(PROSE_COLON.source, PROSE_COLON.flags))].map((m) => m.index));
+      const setup = [...text.matchAll(new RegExp(entry.pattern, entry.flags))]
+        .map((m) => m.index + m[0].lastIndexOf(":"));
+      const stray = setup.filter((i) => !counted.has(i));
+      check("every setup colon is also a counted colon", setup.length >= 4 && stray.length === 0,
+        `setup=${setup.length} counted=${counted.size} stray=${stray.map((i) => JSON.stringify(text.slice(i - 20, i + 1)))}`);
+    }
+
+    // Why: the owner has not yet chosen how the colon RATE should flag; this
+    // pins "counted, not flagged" on purpose, so a change to it is a visible
+    // decision (CALIBRATION.md, "Colon rate (open, 2026-12-08)"), not drift.
+    {
+      const doc = join(tmp, "colon-rate-only.md");
+      writeFileSync(doc, Array.from({ length: 12 }, (_, i) =>
+        `Paragraph ${i + 1} is plain, and it ends on a list of three nouns, in order: bread, salt, and water.`,
+      ).join("\n\n"));
+      const r = scan([doc, "--profile", "essay"]).results[0];
+      const colonFlags = r.findings.filter((f) => f.flagged && f.id !== "setup-colon" && /\bcolons?\b/i.test(`${f.id} ${f.label}`));
+      check("a high colon rate is reported but raises no flag of its own",
+        r.formatting.colons.per_1k > 20 && colonFlags.length === 0,
+        `per_1k=${r.formatting.colons.per_1k} flags=${colonFlags.map((f) => f.id)}`);
+    }
+
+    // Why: in docs a label colon and a lead-in to an example are the register's
+    // structure; if `technical` stops disabling the entry, reference docs flag
+    // for having structure, and if `essay` disables it, the owner's drafts go dark.
+    {
+      const doc = join(tmp, "colon-register.md");
+      writeFileSync(doc, "Note: the flag is optional. Usage: pass the file. Result: a report.\n");
+      const tech = scan([doc, "--profile", "technical"]).results[0];
+      const essay = scan([doc, "--profile", "essay"]).results[0];
+      check("technical disables setup-colon", !tech.findings.some((f) => f.id === "setup-colon"));
+      check("essay keeps it", essay.findings.some((f) => f.id === "setup-colon" && f.count === 3),
+        essay.findings.map((f) => `${f.id}:${f.count}`).join(","));
+    }
+  }
+
   group("Robustness");
   {
     const empty = join(tmp, "empty.md");

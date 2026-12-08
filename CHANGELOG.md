@@ -17,6 +17,19 @@ it is not yet in their hands.
 
 ## Unreleased
 
+- **Added** (prose-tell-scan, catalog 0.4.0; no bundle version change) on the
+  owner's direction: the `setup-colon` catalog entry ("The new skill: ...", a
+  hook line ending in a colon), density-gated, `contested`, source `owner`, off
+  in `technical`. Every report now also prints prose colons per 1000 words
+  beside the em dash. That count does not flag: as a density-gated entry at
+  the shared fallback it turned a selftest fixture red, so whether and how it
+  should flag is an open question for the owner. `tests/corpus/baseline.json`
+  still records catalog 0.3.0 on purpose: its numbers are unchanged, because
+  the acceptance gate runs `technical`, where the new entry is off. The
+  `technical` disable also keeps the selftest's "repo docs stay quiet" check
+  green (10 of 20 docs flag with it on); the register reason is in that
+  profile, and the measurements and the open question are in
+  `CALIBRATION.md`, "Colon rate (open, 2026-12-08)".
 - **Planned** roadmap sequence 4, the idea-to-draft workflow: transcript intake
   and brainstorm (H), interview (I), outline baselines (J), outline → draft
   handoff (K) and a chief-editor reading pass (L), with one spec each under

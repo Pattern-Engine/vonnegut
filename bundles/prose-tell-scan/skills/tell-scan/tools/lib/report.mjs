@@ -252,7 +252,9 @@ export function renderReport(result, opts = {}) {
   );
   out.push(
     `    em dash ${formatting.em_dash.count} (/1k ${formatting.em_dash.per_1k}, ` +
-      `${formatting.em_dash.per_para}/para) · bold ${formatting.bold.count} · ` +
+      `${formatting.em_dash.per_para}/para) · ` +
+      `colons ${formatting.colons.count} (/1k ${formatting.colons.per_1k}) · ` +
+      `bold ${formatting.bold.count} · ` +
       `headings ${formatting.headings.count}`,
   );
 

@@ -265,8 +265,8 @@ examples.
 
 **Cadence.** Sentence-length mean, standard deviation, coefficient of variation,
 and percentile spread; paragraph distribution; repeated three-word sentence
-openers; fragment rate; longest run of same-length sentences; em-dash, bold, and
-heading density.
+openers; fragment rate; longest run of same-length sentences; em-dash, colon,
+bold, and heading density.
 
 Low sentence-length variance *relative to the register baseline* is among the
 strongest signals available and costs nothing to compute. The italics are
@@ -294,6 +294,17 @@ likelier to catch an essayist with a dash habit than a model.
 > The one number here that *is* first-hand: this repo's own docs run 11–18 em
 > dashes per 1000 words, measured directly, comfortably inside the human range
 > and comfortably unflagged.
+
+**Colons are counted on every run, and only one colon shape flags.** The owner
+reads heavy colon use as a tell in model drafts written for him, so the report
+prints prose colons per 1000 words beside the em dash. Times, ratios, URLs,
+code, and list, heading, and table lines are not counted. The rate does not
+flag yet: as a density-gated entry at the shared fallback it turned an existing
+selftest red, and whether and how it should flag is an open question for the
+owner. The measurements behind that, and their limits, are in one place:
+"Colon rate (open, 2026-12-08)" in `CALIBRATION.md`. The shape he
+named, a setup colon such as "The new skill: ...", is the catalog entry
+`setup-colon`, which is density-gated, `contested`, and off in `technical`.
 
 ## The profile system
 

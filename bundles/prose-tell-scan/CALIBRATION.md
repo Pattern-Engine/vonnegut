@@ -1219,3 +1219,52 @@ Things the log is not yet large enough to answer:
   `technical` for zero false positives, and trades 9 points of recall for 8 of
   precision at `essay`. A weak positive signal, not the anti-signal the corrupt
   corpus made it look like.
+- **Colon rate (open, 2026-12-08).** The owner reads heavy colon use as a tell
+  in model drafts written for him, and asked for a colon counter that flags.
+  What shipped: the `setup-colon` catalog entry flags the shape he named, and
+  `scanFormatting` counts prose colons (`PROSE_COLON` in `tools/lib/scan.mjs`)
+  on every report without flagging.
+
+  *Why the rate does not flag yet.* As a density-gated catalog entry at the
+  shared severity-1 fallback (1.0 per 1000, three hits) it turned an existing
+  selftest red. The pattern fixture `p-watch-dogs-no-detail`, a human text at
+  2.4 per 1000, stopped scanning quiet. The rule is to stop and report, not to
+  edit that test.
+
+  *Measured once*, with `PROSE_COLON` and the `setup-colon` pattern, on this
+  repo's own test sets under `tests/corpus`. These describe those files, not
+  any population of writers or models, and they are not calibrated bands.
+  Pooled rate per 1000 words, prose colons / setup colons:
+
+  | Set | Prose colons | Setup colons |
+  |---|---|---|
+  | corpus/ai (33 Wikipedia-judged AI documents) | 6.25 | 2.06 |
+  | corpus/human (12 pre-2022 encyclopedic documents) | 2.33 | 0.53 |
+  | human-professional | 3.40 | 1.48 |
+  | human-essays/gutenberg | 2.20 | 0.73 |
+  | human-essays/pluralistic (one writer) | 18.04 | 6.15 |
+
+  At the 1.0 fallback the prose-colon rate would have flagged 10 of the 12
+  corpus/human files. One human writer runs at about three times the
+  corpus/ai rate, so a high rate is a habit to look at, never a verdict.
+
+  *Calibration effect of `setup-colon`.* On the first 40 Gutenberg essays by
+  file name it is the most frequent severity-2 entry, so it becomes the
+  severity-2 p90 and the derived ceiling rises from 0.43 to 0.64 per 1000.
+  That is how every entry pools.
+
+  *Known misses and false positives of `setup-colon`.* Misses a label with a
+  comma ('My point, put simply: it works.') and a hook line whose reveal is
+  hard-wrapped. Fires on plain text whose list markers were stripped,
+  admonition labels ('Note: ...'), and interview transcripts ('Q: ...'). It is
+  off in `technical` for these reasons, and because with it on 10 of the 20
+  repo docs that the selftest requires to stay quiet flag at 1.1 to 4.6 per
+  1000.
+
+  *Where a rate flag would attach, if the owner chooses one.* Not in
+  `scanFormatting`: that function only counts. It would be a `kind:
+  structural` catalog entry whose pattern is `PROSE_COLON`'s source, with its
+  own per-entry ceiling, so it pools and calibrates like every other entry.
+  The options put to the owner: (a) accept a change to that fixture, (b) a
+  per-entry ceiling above the fallback, or (c) keep it a count. A selftest
+  pins (c) until he decides.

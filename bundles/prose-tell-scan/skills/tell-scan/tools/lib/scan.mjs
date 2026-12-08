@@ -139,6 +139,31 @@ export function scanCatalog(text, catalog, allow, { maxExamples = 4, display } =
 }
 
 /**
+ * A colon in running prose: after a word or a closing mark, before a space or
+ * the line end. Not counted: a colon with no space after it (9:30, 3:1, verse
+ * references, emoji shortcodes), a colon on a list-item, heading, table, or
+ * blockquote line (structure, not prose), and a letter salutation. Code, URLs,
+ * and frontmatter are already masked before this runs.
+ *
+ * Counted on every run, not flagged. Added 2026-12-08 on the owner's direction.
+ * Whether and where the rate should flag is open; the measurements and the
+ * question are in CALIBRATION.md, "Colon rate (open, 2026-12-08)".
+ *
+ * KEEP IN STEP: the line guard below is copied into the `setup-colon` pattern
+ * in _base/catalog.json, because catalog patterns are data-only strings. The
+ * selftest checks that every setup colon is also a counted colon.
+ */
+export const PROSE_LINE_GUARD =
+  String.raw`(?<=^(?![ \t]*(?:[-*+]|\d+[.)]|#{1,6}|\||>)[ \t])(?![ \t]*(?:Dear|Hi|Hello|Hey)\b)[^\n]*)`;
+
+export const PROSE_COLON = new RegExp(
+  String.raw`(?=:)(?<=[\p{L}\p{N})\]"'”’*_])(?<!(?:^|[ \t]):[\w+-]+)` +
+    PROSE_LINE_GUARD +
+    String.raw`:(?=(?:\*\*?|__?)?(?:[ \t]|$))`,
+  "gmu",
+);
+
+/**
  * Punctuation and formatting measures that are counted rather than matched.
  *
  * Em-dash density is the one people ask about. It is reported, but it is a weak
@@ -149,6 +174,7 @@ export function scanFormatting(text, paras, wordCount) {
   const count = (re) => (text.match(re) || []).length;
 
   const emDash = count(/[—–]/g) + count(/(?<=\S) -{2} (?=\S)/g);
+  const colons = count(PROSE_COLON);
   const bold = count(/\*\*[^*\n]+\*\*/g);
   const headings = count(/^\s{0,3}#{1,6}\s+\S/gm);
   const curly = count(/[“”‘’]/g);
@@ -157,6 +183,7 @@ export function scanFormatting(text, paras, wordCount) {
   return {
     em_dash: { count: emDash, per_1k: perThousand(emDash, wordCount),
                per_para: paras.length ? Math.round((emDash / paras.length) * 100) / 100 : 0 },
+    colons: { count: colons, per_1k: perThousand(colons, wordCount) },
     bold: { count: bold, per_1k: perThousand(bold, wordCount) },
     headings: { count: headings, per_1k: perThousand(headings, wordCount) },
     // Mixed quote styles inside one document suggest paste-assembly rather than
