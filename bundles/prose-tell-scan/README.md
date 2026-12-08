@@ -299,11 +299,10 @@ likelier to catch an essayist with a dash habit than a model.
 reads heavy colon use as a tell in model drafts written for him, so the report
 prints prose colons per 1000 words beside the em dash. Times, ratios, URLs,
 code, and list, heading, and table lines are not counted. The rate does not
-flag yet. As a catalog entry at the shared fallback it flagged 10 of the 12
-provably-human corpus documents, and it turned an existing selftest red. The
-human range is wide, from 2.2 per 1000 in the Gutenberg essays to 18 in one
-modern essayist. How it should flag is the owner's decision; the measurements
-are in the comment above `PROSE_COLON` in `tools/lib/scan.mjs`. The shape he
+flag yet: as a density-gated entry at the shared fallback it turned an existing
+selftest red, and whether and how it should flag is an open question for the
+owner. The measurements behind that, and their limits, are in one place: the
+comment above `PROSE_COLON` in `tools/lib/scan.mjs`. The shape he
 named, a setup colon such as "The new skill: ...", is the catalog entry
 `setup-colon`, which is density-gated, `contested`, and off in `technical`.
 

@@ -21,9 +21,11 @@ it is not yet in their hands.
   owner's direction: the `setup-colon` catalog entry ("The new skill: ...", a
   hook line ending in a colon), density-gated, `contested`, source `owner`, off
   in `technical`. Every report now also prints prose colons per 1000 words
-  beside the em dash. That count does not flag: as a catalog entry at the
-  shared fallback it flagged 10 of 12 provably-human corpus documents and
-  turned a selftest fixture red, so how it should flag waits on the owner.
+  beside the em dash. That count does not flag: as a density-gated entry at
+  the shared fallback it turned a selftest fixture red, so whether and how it
+  should flag is an open question for the owner. `tests/corpus/baseline.json`
+  still records catalog 0.3.0 on purpose: its numbers are unchanged, because
+  the acceptance gate runs `technical`, where the new entry is off.
 - **Planned** roadmap sequence 4, the idea-to-draft workflow: transcript intake
   and brainstorm (H), interview (I), outline baselines (J), outline → draft
   handoff (K) and a chief-editor reading pass (L), with one spec each under

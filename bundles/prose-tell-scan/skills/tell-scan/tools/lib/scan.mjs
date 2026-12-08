@@ -139,39 +139,55 @@ export function scanCatalog(text, catalog, allow, { maxExamples = 4, display } =
 }
 
 /**
- * Punctuation and formatting measures that are counted rather than matched.
- *
- * Em-dash density is the one people ask about. It is reported, but it is a weak
- * signal on its own: plenty of good writers lean on the em dash, and treating it
- * as strong evidence is how a scanner starts flagging its own repo's docs.
- */
-/**
  * A colon in running prose: after a word or a closing mark, before a space or
  * the line end. Not counted: a colon with no space after it (9:30, 3:1, verse
  * references, emoji shortcodes), a colon on a list-item, heading, table, or
  * blockquote line (structure, not prose), and a letter salutation. Code, URLs,
  * and frontmatter are already masked before this runs.
  *
- * COUNTED ON EVERY RUN, NEVER FLAGGED - for now, and the reason is a conflict
- * that the owner has to settle. Added 2026-12-08 on the owner's direction: he
- * reads heavy colon use as a tell in model drafts written for him and asked for
- * a counter. As a density-gated catalog entry at the shared severity-1 fallback
- * (1.0 per 1000, three hits) it flagged 10 of the 12 provably-human corpus
- * documents and 19 of the 33 AI ones, and it turned an existing selftest red: a
- * human-professional fixture (p-watch-dogs-no-detail, 2.4 per 1000) stopped
- * scanning quiet. Raw pooled rates per 1000 words, measured once: AI corpus
- * 6.25, human corpus 2.33, human-professional 3.40, Gutenberg essays 2.20,
- * Pluralistic essays 18.04. The human range is wide, which is the em-dash case
- * again. So the count is reported here, and the one shape the owner named,
- * `setup-colon`, is the catalog entry that flags.
+ * COUNTED ON EVERY RUN, NOT FLAGGED. Added 2026-12-08 on the owner's direction:
+ * he reads heavy colon use as a tell in model drafts written for him and asked
+ * for a counter that flags. Whether and how this rate should flag is an OPEN
+ * QUESTION FOR THE OWNER, not a settled rejection. As a density-gated catalog
+ * entry at the shared severity-1 fallback (1.0 per 1000, three hits) it turned
+ * an existing selftest red (pattern fixture p-watch-dogs-no-detail, a human
+ * text at 2.4 per 1000, stopped scanning quiet), and the rule was to stop and
+ * report rather than edit that test.
+ *
+ * THE ONE PLACE THESE MEASUREMENTS LIVE. Measured once, with this regex and the
+ * `setup-colon` pattern, on this repo's own test sets under tests/corpus. They
+ * describe those files, not any population of writers or models, and they are
+ * not calibrated bands. Raw pooled rate per 1000 words, prose colons / setup
+ * colons: corpus/ai (33 Wikipedia-judged AI documents) 6.25 / 2.06;
+ * corpus/human (12 pre-2022 encyclopedic documents) 2.33 / 0.53;
+ * human-professional 3.40 / 1.48; human-essays/gutenberg 2.20 / 0.73;
+ * human-essays/pluralistic (one writer) 18.04 / 6.15. At the 1.0 fallback the
+ * prose-colon rate would have flagged 10 of the 12 corpus/human files. One
+ * human writer runs at about three times the corpus/ai rate, so a high rate is
+ * a habit to look at, never a verdict about who wrote a text.
+ *
+ * KEEP IN STEP: the line guard below (list, heading, table, blockquote,
+ * salutation) is copied into the `setup-colon` pattern in _base/catalog.json,
+ * because catalog patterns are data-only strings. A selftest asserts the copy
+ * is identical, so the count and the flag cannot silently disagree.
  */
+export const PROSE_LINE_GUARD =
+  String.raw`(?<=^(?![ \t]*(?:[-*+]|\d+[.)]|#{1,6}|\||>)[ \t])(?![ \t]*(?:Dear|Hi|Hello|Hey)\b)[^\n]*)`;
+
 const PROSE_COLON = new RegExp(
   String.raw`(?=:)(?<=[\p{L}\p{N})\]"'”’*_])(?<!(?:^|[ \t]):[\w+-]+)` +
-    String.raw`(?<=^(?![ \t]*(?:[-*+]|\d+[.)]|#{1,6}|\||>)[ \t])(?![ \t]*(?:Dear|Hi|Hello|Hey)\b)[^\n]*)` +
+    PROSE_LINE_GUARD +
     String.raw`:(?=(?:\*\*?|__?)?(?:[ \t]|$))`,
   "gmu",
 );
 
+/**
+ * Punctuation and formatting measures that are counted rather than matched.
+ *
+ * Em-dash density is the one people ask about. It is reported, but it is a weak
+ * signal on its own: plenty of good writers lean on the em dash, and treating it
+ * as strong evidence is how a scanner starts flagging its own repo's docs.
+ */
 export function scanFormatting(text, paras, wordCount) {
   const count = (re) => (text.match(re) || []).length;
 

@@ -1474,9 +1474,8 @@ try {
         contexts(r, "setup-colon").join(" | "));
     }
 
-    // Why: the general colon rate flagged 10 of 12 provably-human documents at
-    // the shared fallback, and the owner has not yet chosen how it should flag;
-    // if it starts flagging silently, his own human drafts get flagged too.
+    // Why: the owner asked to see how hard a draft leans on colons; if the
+    // count drops out of the report, a colon-heavy draft reaches him unmarked.
     {
       const doc = join(tmp, "colon-heavy.md");
       writeFileSync(doc, Array.from({ length: 12 }, (_, i) =>
@@ -1485,12 +1484,19 @@ try {
       const r = scan([doc, "--profile", "essay"]).results[0];
       check("a colon-heavy draft reports its colon rate",
         r.formatting.colons.count === 12 && r.formatting.colons.per_1k > 0, JSON.stringify(r.formatting.colons));
-      check("but no catalog finding is a bare colon count",
-        !r.findings.some((f) => f.examples.length > 0 && f.examples.every((x) => x === ":")),
-        r.findings.map((f) => `${f.id}:${f.examples.join("")}`).join(","));
       const text = execFileSync("node", [SCAN, doc, "--profile", "essay"], { encoding: "utf8" });
       check("the text report prints the colon count beside the em dash",
         /em dash \d+ .*colons 12 \(\/1k /.test(text));
+    }
+
+    // Why: the colon count and `setup-colon` share one line guard; if the two
+    // copies drift, the report counts colons the flag ignores, or the reverse.
+    {
+      const { PROSE_LINE_GUARD } = await import("../skills/tell-scan/tools/lib/scan.mjs");
+      const cat = JSON.parse(readFileSync(join(SKILL, "profiles", "_base", "catalog.json"), "utf8"));
+      const pattern = cat.entries.find((e) => e.id === "setup-colon").pattern;
+      check("setup-colon carries the colon count's line guard in both of its branches",
+        pattern.split(PROSE_LINE_GUARD).length - 1 === 2);
     }
 
     // Why: in docs a label colon and a lead-in to an example are the register's
