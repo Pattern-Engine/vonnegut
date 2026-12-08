@@ -145,10 +145,38 @@ export function scanCatalog(text, catalog, allow, { maxExamples = 4, display } =
  * signal on its own: plenty of good writers lean on the em dash, and treating it
  * as strong evidence is how a scanner starts flagging its own repo's docs.
  */
+/**
+ * A colon in running prose: after a word or a closing mark, before a space or
+ * the line end. Not counted: a colon with no space after it (9:30, 3:1, verse
+ * references, emoji shortcodes), a colon on a list-item, heading, table, or
+ * blockquote line (structure, not prose), and a letter salutation. Code, URLs,
+ * and frontmatter are already masked before this runs.
+ *
+ * COUNTED ON EVERY RUN, NEVER FLAGGED - for now, and the reason is a conflict
+ * that the owner has to settle. Added 2026-12-08 on the owner's direction: he
+ * reads heavy colon use as a tell in model drafts written for him and asked for
+ * a counter. As a density-gated catalog entry at the shared severity-1 fallback
+ * (1.0 per 1000, three hits) it flagged 10 of the 12 provably-human corpus
+ * documents and 19 of the 33 AI ones, and it turned an existing selftest red: a
+ * human-professional fixture (p-watch-dogs-no-detail, 2.4 per 1000) stopped
+ * scanning quiet. Raw pooled rates per 1000 words, measured once: AI corpus
+ * 6.25, human corpus 2.33, human-professional 3.40, Gutenberg essays 2.20,
+ * Pluralistic essays 18.04. The human range is wide, which is the em-dash case
+ * again. So the count is reported here, and the one shape the owner named,
+ * `setup-colon`, is the catalog entry that flags.
+ */
+const PROSE_COLON = new RegExp(
+  String.raw`(?=:)(?<=[\p{L}\p{N})\]"'”’*_])(?<!(?:^|[ \t]):[\w+-]+)` +
+    String.raw`(?<=^(?![ \t]*(?:[-*+]|\d+[.)]|#{1,6}|\||>)[ \t])(?![ \t]*(?:Dear|Hi|Hello|Hey)\b)[^\n]*)` +
+    String.raw`:(?=(?:\*\*?|__?)?(?:[ \t]|$))`,
+  "gmu",
+);
+
 export function scanFormatting(text, paras, wordCount) {
   const count = (re) => (text.match(re) || []).length;
 
   const emDash = count(/[—–]/g) + count(/(?<=\S) -{2} (?=\S)/g);
+  const colons = count(PROSE_COLON);
   const bold = count(/\*\*[^*\n]+\*\*/g);
   const headings = count(/^\s{0,3}#{1,6}\s+\S/gm);
   const curly = count(/[“”‘’]/g);
@@ -157,6 +185,7 @@ export function scanFormatting(text, paras, wordCount) {
   return {
     em_dash: { count: emDash, per_1k: perThousand(emDash, wordCount),
                per_para: paras.length ? Math.round((emDash / paras.length) * 100) / 100 : 0 },
+    colons: { count: colons, per_1k: perThousand(colons, wordCount) },
     bold: { count: bold, per_1k: perThousand(bold, wordCount) },
     headings: { count: headings, per_1k: perThousand(headings, wordCount) },
     // Mixed quote styles inside one document suggest paste-assembly rather than

@@ -1,0 +1,27 @@
+{
+  "_about": [
+    "Catalog overrides for the `technical` register. Inherits _base; this file",
+    "only records the differences.",
+    "",
+    "WHY `setup-colon` IS OFF, added 2026-12-08.",
+    "",
+    "The entry was added on the owner's direction, for drafts written for him:",
+    "letters, posts, and scripts. In docs, specs, and references a label colon",
+    "is how the register works. It names a command, a definition, or a warning",
+    "('Usage: ...', 'Note: ...'), and a line ending in a colon hands over to the",
+    "example below it. There, the shape measures how much structure a page has,",
+    "not a habit.",
+    "",
+    "Measured with the entry ON in this register: 10 of the 20 repo docs that",
+    "selftest.mjs checks flag on it, at 1.1 to 4.6 per 1000 words. The selftest",
+    "requires those docs to stay quiet under `technical`, so this choice also keeps that existing",
+    "test green. That is stated here on purpose: if the register argument above",
+    "is wrong, the fix is to turn the entry back on and face that test, not to",
+    "keep this file. The plain-text encyclopedic corpus has the same shape: list",
+    "lead-ins whose items lost their markers look like hook lines to a regex.",
+    "",
+    "Disabled here rather than deleted, the same choice `correspondence` makes",
+    "for the chat-register entries. See the entry's note in _base."
+  ],
+  "disable": ["setup-colon"]
+}
